@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.6
 
 # Stage 1 — download the pinned PocketBase binary
-FROM alpine:3.20 AS download
+FROM alpine:3.24 AS download
 ARG PB_VERSION=0.37.1
 RUN apk add --no-cache ca-certificates curl unzip
 RUN set -eux; \
@@ -16,7 +16,7 @@ RUN set -eux; \
     chmod +x /usr/local/bin/pocketbase
 
 # Stage 2 — lean runtime image
-FROM alpine:3.20
+FROM alpine:3.24
 RUN apk add --no-cache ca-certificates wget
 COPY --from=download /usr/local/bin/pocketbase /usr/local/bin/pocketbase
 COPY pb_migrations /pb_migrations
