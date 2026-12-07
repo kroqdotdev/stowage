@@ -11,6 +11,8 @@ services:
       POCKETBASE_SUPERUSER_PASSWORD: ${POCKETBASE_SUPERUSER_PASSWORD}
       STORAGE_LIMIT_GB: ${STORAGE_LIMIT_GB:-}
       SITE_URL: ${SITE_URL:-http://localhost:3000}
+      # Set to "false" only for plain HTTP on a network you trust; see .env.example.
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}
       # In-app updates (Settings > Updates). The app checks GitHub Releases
       # for new versions on its own; applying one needs the "updater"
       # profile below and the same token in both services.

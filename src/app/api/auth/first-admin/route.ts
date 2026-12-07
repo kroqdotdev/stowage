@@ -2,7 +2,10 @@ import PocketBase from "pocketbase";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { setPbAuthCookie } from "@/server/auth/cookies";
+import {
+  assertSecureCookieCanBeStored,
+  setPbAuthCookie,
+} from "@/server/auth/cookies";
 import { handleRouteError, parseJsonBody } from "@/server/auth/route";
 import { createFirstAdmin, CreateFirstAdminInput } from "@/server/domain/users";
 import { getPbUrl } from "@/server/pb/client";
@@ -11,6 +14,9 @@ import { createAdminCtx } from "@/server/pb/context";
 export async function POST(req: NextRequest) {
   try {
     const body = CreateFirstAdminInput.parse(await parseJsonBody(req));
+    // Check before creating the admin, so a cookie the browser would drop
+    // does not leave setup half done.
+    assertSecureCookieCanBeStored(req);
     const ctx = await createAdminCtx();
     const admin = await createFirstAdmin(ctx, body);
 

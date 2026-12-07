@@ -6,11 +6,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { AuthPanel } from "@/components/auth/auth-panel";
-import { getSetupErrorMessage } from "@/components/auth/auth-error-messages";
+import {
+  SETUP_SESSION_COOKIE_DROPPED_MESSAGE,
+  getSetupErrorMessage,
+} from "@/components/auth/auth-error-messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CURRENT_USER_QUERY_KEY } from "@/hooks/use-current-user";
-import { checkFirstRun, createFirstAdmin } from "@/lib/api/auth";
+import {
+  checkFirstRun,
+  createFirstAdmin,
+  getCurrentUser,
+} from "@/lib/api/auth";
 
 export function SetupForm() {
   const router = useRouter();
@@ -48,8 +55,19 @@ export function SetupForm() {
     setSubmitting(true);
 
     try {
-      const user = await createFirstAdmin({ email, name, password });
-      qc.setQueryData(CURRENT_USER_QUERY_KEY, user);
+      await createFirstAdmin({ email, name, password });
+      // Confirm the session through the cookie (see LoginForm). On failure,
+      // leave the first-run cache alone so the error stays on screen instead
+      // of the redirect to /login hiding it.
+      const user = await qc.fetchQuery({
+        queryKey: CURRENT_USER_QUERY_KEY,
+        queryFn: getCurrentUser,
+        staleTime: 0,
+      });
+      if (!user) {
+        setError(SETUP_SESSION_COOKIE_DROPPED_MESSAGE);
+        return;
+      }
       qc.setQueryData(["auth", "first-run"], {
         firstRun: false,
         adminConfigReady: true,
@@ -92,10 +110,7 @@ export function SetupForm() {
     >
       <form onSubmit={onSubmit} className="space-y-4">
         {!adminConfigReady ? (
-          <p
-            role="alert"
-            className="text-sm font-medium text-destructive"
-          >
+          <p role="alert" className="text-sm font-medium text-destructive">
             Server setup is incomplete. Set{" "}
             <code>POCKETBASE_SUPERUSER_EMAIL</code> and{" "}
             <code>POCKETBASE_SUPERUSER_PASSWORD</code> in your Docker or Next
@@ -104,7 +119,10 @@ export function SetupForm() {
         ) : null}
 
         <div className="space-y-1.5">
-          <label htmlFor="setup-name" className="block text-[13px] font-semibold text-foreground">
+          <label
+            htmlFor="setup-name"
+            className="block text-[13px] font-semibold text-foreground"
+          >
             Full name
           </label>
           <Input
@@ -119,7 +137,10 @@ export function SetupForm() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="setup-email" className="block text-[13px] font-semibold text-foreground">
+          <label
+            htmlFor="setup-email"
+            className="block text-[13px] font-semibold text-foreground"
+          >
             Email
           </label>
           <Input
@@ -135,7 +156,10 @@ export function SetupForm() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="setup-password" className="block text-[13px] font-semibold text-foreground">
+          <label
+            htmlFor="setup-password"
+            className="block text-[13px] font-semibold text-foreground"
+          >
             Password
           </label>
           <Input
@@ -170,10 +194,7 @@ export function SetupForm() {
         </div>
 
         {error ? (
-          <p
-            role="alert"
-            className="text-sm font-medium text-destructive"
-          >
+          <p role="alert" className="text-sm font-medium text-destructive">
             {error}
           </p>
         ) : null}

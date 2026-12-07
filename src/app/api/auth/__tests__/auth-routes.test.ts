@@ -39,6 +39,64 @@ describe("auth routes", () => {
       expect(setCookie).toMatch(/HttpOnly/i);
     });
 
+    it("refuses sign-in from a plain-HTTP LAN origin while the cookie is Secure", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const user = await seedUser(getHarness(), "admin");
+      const { POST } = await import("@/app/api/auth/login/route");
+
+      const res = await POST(
+        makeRequest("http://app:3000/api/auth/login", {
+          method: "POST",
+          headers: { origin: "http://192.168.9.56:8084" },
+          json: { email: user.email, password: user.password },
+        }),
+      );
+
+      expect(res.status).toBe(400);
+      const body = await readJson<{ error: string }>(res);
+      expect(body.error).toMatch(/AUTH_COOKIE_SECURE=false/);
+      expect(res.headers.get("set-cookie")).toBeNull();
+    });
+
+    it("signs in from a plain-HTTP LAN origin with AUTH_COOKIE_SECURE=false", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("AUTH_COOKIE_SECURE", "false");
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const user = await seedUser(getHarness(), "admin");
+      const { POST } = await import("@/app/api/auth/login/route");
+
+      const res = await POST(
+        makeRequest("http://app:3000/api/auth/login", {
+          method: "POST",
+          headers: { origin: "http://192.168.9.56:8084" },
+          json: { email: user.email, password: user.password },
+        }),
+      );
+
+      expect(res.status).toBe(200);
+      const setCookie = res.headers.get("set-cookie");
+      expect(setCookie).toMatch(/pb_auth=/);
+      expect(setCookie).not.toMatch(/secure/i);
+      warn.mockRestore();
+    });
+
+    it("signs in with a Secure cookie from an HTTPS origin behind a proxy", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const user = await seedUser(getHarness(), "admin");
+      const { POST } = await import("@/app/api/auth/login/route");
+
+      const res = await POST(
+        makeRequest("http://app:3000/api/auth/login", {
+          method: "POST",
+          headers: { origin: "https://stowage.example.com" },
+          json: { email: user.email, password: user.password },
+        }),
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("set-cookie")).toMatch(/;\s*secure/i);
+    });
+
     it("returns 400 for invalid credentials", async () => {
       const user = await seedUser(getHarness(), "user");
       const { POST } = await import("@/app/api/auth/login/route");
@@ -225,6 +283,30 @@ describe("auth routes", () => {
       expect(res.status).toBe(200);
       const body = await readJson<{ user: { role: string } }>(res);
       expect(body.user.role).toBe("admin");
+    });
+
+    it("refuses setup from a plain-HTTP LAN origin without creating the admin", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const { POST } = await import("@/app/api/auth/first-admin/route");
+      const res = await POST(
+        makeRequest("http://app:3000/api/auth/first-admin", {
+          method: "POST",
+          headers: { origin: "http://192.168.9.56:8084" },
+          json: {
+            email: "lan-admin@stowage.local",
+            name: "LAN Admin",
+            password: "lan-admin-pass",
+          },
+        }),
+      );
+      expect(res.status).toBe(400);
+      const body = await readJson<{ error: string }>(res);
+      expect(body.error).toMatch(/AUTH_COOKIE_SECURE=false/);
+
+      const admins = await getHarness()
+        .admin.collection("users")
+        .getFullList({ filter: 'role = "admin"' });
+      expect(admins).toHaveLength(0);
     });
 
     it("rejects short passwords with 400", async () => {

@@ -229,11 +229,26 @@ Environment variables:
 | `POCKETBASE_SUPERUSER_EMAIL` / `_PASSWORD` | yes      | Used by `pnpm pb:bootstrap` and the app's admin client                |
 | `STORAGE_LIMIT_GB`                         | no       | Global cap on total attachment bytes; omit for no limit               |
 | `SITE_URL`                                 | no       | Base URL embedded in label QR codes                                   |
+| `AUTH_COOKIE_SECURE`                       | no       | `false` allows sign-in over plain HTTP; see below                     |
 | `STOWAGE_VERSION`                          | no       | Release image tag used by `docker-compose.release.yml`                |
 | `STOWAGE_UPDATER_TOKEN`                    | no       | Shared secret between the app and the `updater` sidecar               |
 | `STOWAGE_UPDATER_URL`                      | no       | Where the app reaches the updater (`http://updater:9876`)             |
 | `COMPOSE_PROFILES`                         | no       | Profiles Compose treats as active (e.g. `pocketbase,updater`)         |
 | `STOWAGE_RELEASE_REPO`                     | no       | GitHub repo whose releases are offered (default `kroqdotdev/stowage`) |
+
+### Plain HTTP on a local network
+
+The sign-in cookie is `Secure` in production, so browsers only keep it over
+HTTPS or on `localhost`. To run Stowage over plain HTTP on a LAN address (for
+example `http://192.168.1.20:3000`), set `AUTH_COOKIE_SECURE=false`, and set
+`APP_HOST_BIND` / `POCKETBASE_HOST_BIND` so other devices can reach the
+containers. Only do this on a network you trust: passwords and session tokens
+travel unencrypted. Barcode scanning needs HTTPS regardless.
+
+Installs from 0.3.0 or earlier that update in place keep their old compose file,
+which does not pass `AUTH_COOKIE_SECURE` to the app. Download the current
+`docker-compose.release.yml`, or add `AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}`
+under the `app` service's `environment`.
 
 ## Tests
 

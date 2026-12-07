@@ -7,6 +7,7 @@ const replaceMock = vi.fn();
 const loginMock = vi.fn();
 const checkFirstRunMock = vi.fn();
 const useCurrentUserHookMock = vi.fn();
+const getCurrentUserMock = vi.fn();
 
 vi.mock("next/link", () => ({
   default: ({
@@ -32,6 +33,7 @@ vi.mock("@/hooks/use-current-user", () => ({
 vi.mock("@/lib/api/auth", () => ({
   login: (input: unknown) => loginMock(input),
   checkFirstRun: () => checkFirstRunMock(),
+  getCurrentUser: () => getCurrentUserMock(),
 }));
 
 import { LoginForm } from "@/components/auth/login-form";
@@ -56,6 +58,7 @@ describe("LoginForm", () => {
     loginMock.mockReset();
     checkFirstRunMock.mockReset();
     useCurrentUserHookMock.mockReset();
+    getCurrentUserMock.mockReset();
     useCurrentUserHookMock.mockReturnValue({
       data: null,
       isLoading: false,
@@ -91,12 +94,14 @@ describe("LoginForm", () => {
 
   it("redirects to /dashboard on successful login", async () => {
     const user = userEvent.setup();
-    loginMock.mockResolvedValueOnce({
+    const signedIn = {
       id: "u1",
       email: "admin@example.com",
       name: "Admin",
       role: "admin",
-    });
+    };
+    loginMock.mockResolvedValueOnce(signedIn);
+    getCurrentUserMock.mockResolvedValueOnce(signedIn);
 
     renderWithClient();
 
@@ -107,6 +112,31 @@ describe("LoginForm", () => {
     await vi.waitFor(() => {
       expect(replaceMock).toHaveBeenCalledWith("/dashboard");
     });
+  });
+
+  it("shows an error instead of redirecting when the session cookie was dropped", async () => {
+    const user = userEvent.setup();
+    loginMock.mockResolvedValueOnce({
+      id: "u1",
+      email: "admin@example.com",
+      name: "Admin",
+      role: "admin",
+    });
+    // The login response says yes, but /api/auth/me sees no cookie.
+    getCurrentUserMock.mockResolvedValueOnce(null);
+
+    const { qc } = renderWithClient();
+
+    await user.type(screen.getByLabelText("Email"), "admin@example.com");
+    await user.type(screen.getByLabelText("Password"), "correct-password");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /did not keep the session cookie/,
+    );
+    expect(getCurrentUserMock).toHaveBeenCalledTimes(1);
+    expect(replaceMock).not.toHaveBeenCalled();
+    expect(qc.getQueryData(["auth", "me"])).toBeNull();
   });
 
   it("redirects to /dashboard when already signed in", async () => {
