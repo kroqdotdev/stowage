@@ -11,6 +11,17 @@ Until then, version numbers still communicate upgrade risk:
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- `AUTH_COOKIE_SECURE=false` to allow sign-in over plain HTTP on a trusted
+  network. The cookie stays `Secure` by default. Installs updated in place
+  keep their old compose file, so add
+  `AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}` under the `app` service's
+  `environment` (or download the new `docker-compose.release.yml`) before
+  setting it in `.env`.
+
 ### Fixed
 
 - Signing in over plain HTTP on a LAN address no longer loops between
@@ -18,12 +29,8 @@ Until then, version numbers still communicate upgrade risk:
   session after signing in and explain the problem when the browser drops the
   cookie, and the server refuses sign-in from a plain-HTTP origin while the
   cookie is `Secure` ([#10](https://github.com/kroqdotdev/stowage/issues/10)).
-
-### Added
-
-- `AUTH_COOKIE_SECURE=false` to allow sign-in over plain HTTP on a trusted
-  network. The cookie stays `Secure` by default. Existing installs need the
-  new line in `docker-compose.release.yml` for the setting to reach the app.
+- Wrapped bullets in release notes now render as one item in
+  Settings > Updates, and the notes come before the image list.
 
 ## [0.3.0] - 2026-11-09
 
