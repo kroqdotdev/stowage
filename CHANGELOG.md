@@ -11,6 +11,20 @@ Until then, version numbers still communicate upgrade risk:
 
 ## [Unreleased]
 
+### Fixed
+
+- Signing in over plain HTTP on a LAN address no longer loops between
+  `/login` and `/dashboard`. The sign-in and setup forms now confirm the
+  session after signing in and explain the problem when the browser drops the
+  cookie, and the server refuses sign-in from a plain-HTTP origin while the
+  cookie is `Secure` ([#10](https://github.com/kroqdotdev/stowage/issues/10)).
+
+### Added
+
+- `AUTH_COOKIE_SECURE=false` to allow sign-in over plain HTTP on a trusted
+  network. The cookie stays `Secure` by default. Existing installs need the
+  new line in `docker-compose.release.yml` for the setting to reach the app.
+
 ## [0.3.0] - 2026-11-09
 
 ### Added

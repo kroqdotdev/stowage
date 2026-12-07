@@ -6,14 +6,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { AuthPanel } from "@/components/auth/auth-panel";
-import { getLoginErrorMessage } from "@/components/auth/auth-error-messages";
+import {
+  SESSION_COOKIE_DROPPED_MESSAGE,
+  getLoginErrorMessage,
+} from "@/components/auth/auth-error-messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   CURRENT_USER_QUERY_KEY,
   useCurrentUser,
 } from "@/hooks/use-current-user";
-import { checkFirstRun, login } from "@/lib/api/auth";
+import { checkFirstRun, getCurrentUser, login } from "@/lib/api/auth";
 
 export function LoginForm() {
   const router = useRouter();
@@ -45,8 +48,19 @@ export function LoginForm() {
     setError(null);
 
     try {
-      const user = await login({ email, password });
-      qc.setQueryData(CURRENT_USER_QUERY_KEY, user);
+      await login({ email, password });
+      // Confirm the session through the cookie rather than trusting the login
+      // response: if the browser dropped the cookie, the server-rendered pages
+      // would bounce us back here while the cache still claims a user.
+      const user = await qc.fetchQuery({
+        queryKey: CURRENT_USER_QUERY_KEY,
+        queryFn: getCurrentUser,
+        staleTime: 0,
+      });
+      if (!user) {
+        setError(SESSION_COOKIE_DROPPED_MESSAGE);
+        return;
+      }
       router.replace("/dashboard");
     } catch (caught) {
       setError(getLoginErrorMessage(caught));

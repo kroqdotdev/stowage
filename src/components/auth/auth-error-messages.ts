@@ -61,3 +61,9 @@ export function getSetupErrorMessage(error: unknown) {
 
   return "Setup failed. Check the form and try again.";
 }
+
+export const SESSION_COOKIE_DROPPED_MESSAGE =
+  "Signed in, but your browser did not keep the session cookie. If you reach Stowage over plain HTTP, serve it over HTTPS or set AUTH_COOKIE_SECURE=false on the server. Also check that cookies are allowed for this site.";
+
+export const SETUP_SESSION_COOKIE_DROPPED_MESSAGE =
+  "The admin account was created, but your browser did not keep the session cookie. If you reach Stowage over plain HTTP, serve it over HTTPS or set AUTH_COOKIE_SECURE=false on the server, then sign in.";

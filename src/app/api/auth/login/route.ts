@@ -3,7 +3,10 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { setPbAuthCookie } from "@/server/auth/cookies";
+import {
+  assertSecureCookieCanBeStored,
+  setPbAuthCookie,
+} from "@/server/auth/cookies";
 import { handleRouteError, parseJsonBody } from "@/server/auth/route";
 import { getPbUrl } from "@/server/pb/client";
 import { ValidationError } from "@/server/pb/errors";
@@ -16,6 +19,7 @@ const LoginInput = z.object({
 export async function POST(req: NextRequest) {
   try {
     const body = LoginInput.parse(await parseJsonBody(req));
+    assertSecureCookieCanBeStored(req);
 
     const client = new PocketBase(getPbUrl());
     client.autoCancellation(false);
