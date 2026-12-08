@@ -16,7 +16,7 @@ importers:
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
       '@zxing/browser':
         specifier: ^0.2.1
-        version: 0.2.1(@zxing/library@0.21.3)
+        version: 0.2.1(@zxing/library@0.23.0)
       bwip-js:
         specifier: ^4.11.4
         version: 4.11.4
@@ -2553,9 +2553,9 @@ packages:
     peerDependencies:
       '@zxing/library': ^0.23.0
 
-  '@zxing/library@0.21.3':
-    resolution: {integrity: sha512-hZHqFe2JyH/ZxviJZosZjV+2s6EDSY0O24R+FQmlWZBZXP9IqMo7S3nb3+2LBWxodJQkSurdQGnqE7KXqrYgow==}
-    engines: {node: '>= 10.4.0'}
+  '@zxing/library@0.23.0':
+    resolution: {integrity: sha512-6fkkoFwP8CHxl6ugnPsj74PLJgX2iRv5zczGAyt5OBzQgxFhuhF0NCEc4t4OvSr8xAv2MRLlI0Iu9ZGDZQ2urA==}
+    engines: {node: '>= 24.0.0'}
 
   '@zxing/text-encoding@0.9.0':
     resolution: {integrity: sha512-U/4aVJ2mxI0aDNI8Uq0wEhMgY+u4CNtEb0om3+y3+niDAsoTCOB33UF0sxpzqzdqXLqmvc+vZyAt4O8pPdfkwA==}
@@ -7742,13 +7742,13 @@ snapshots:
       '@vitest/pretty-format': 4.0.18
       tinyrainbow: 3.0.3
 
-  '@zxing/browser@0.2.1(@zxing/library@0.21.3)':
+  '@zxing/browser@0.2.1(@zxing/library@0.23.0)':
     dependencies:
-      '@zxing/library': 0.21.3
+      '@zxing/library': 0.23.0
     optionalDependencies:
       '@zxing/text-encoding': 0.9.0
 
-  '@zxing/library@0.21.3':
+  '@zxing/library@0.23.0':
     dependencies:
       ts-custom-error: 3.3.1
     optionalDependencies:
