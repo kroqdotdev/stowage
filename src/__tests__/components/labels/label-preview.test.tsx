@@ -133,6 +133,8 @@ describe("LabelPreview", () => {
     const surface = screen.getByTestId("label-preview-surface");
     expect(surface).toHaveAttribute("data-label-width", "57");
     expect(surface).toHaveAttribute("data-label-height", "32");
-    expect(surface).toHaveStyle({ width: "57mm", height: "32mm" });
+    // Inline style, not computed style: jsdom resolves computed mm to px.
+    expect(surface.style.width).toBe("57mm");
+    expect(surface.style.height).toBe("32mm");
   });
 });
