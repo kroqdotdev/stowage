@@ -67,6 +67,8 @@ describe("BarcodeRenderer", () => {
     );
 
     const wrapper = screen.getByTestId("barcode-renderer-code128");
-    expect(wrapper).toHaveStyle({ width: "22mm", height: "8mm" });
+    // Inline style, not computed style: jsdom resolves computed mm to px.
+    expect(wrapper.style.width).toBe("22mm");
+    expect(wrapper.style.height).toBe("8mm");
   });
 });
